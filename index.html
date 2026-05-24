@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多倒计时工具</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    text-align: center;
+    color: white;
+    margin-bottom: 30px;
+    font-size: 2.5rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .add-form {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    margin-bottom: 24px;
+  }
+
+  .add-form h2 {
+    margin-bottom: 16px;
+    color: #333;
+    font-size: 1.2rem;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .form-group input {
+    padding: 10px 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+
+  .add-btn {
+    padding: 10px 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+  }
+
+  .add-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  }
+
+  .add-btn:active {
+    transform: translateY(0);
+  }
+
+  .timers {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .timer-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .timer-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  }
+
+  .timer-card.finished {
+    animation: pulse 1s infinite;
+    border: 3px solid #e74c3c;
+  }
+
+  @keyframes pulse {
+    0%, 100% { background: white; }
+    50% { background: #ffeaea; }
+  }
+
+  .timer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .timer-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .timer-time {
+    font-size: 2rem;
+    font-weight: 700;
+    font-family: "SF Mono", Monaco, Consolas, monospace;
+    color: #333;
+    text-align: center;
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+  }
+
+  .timer-time.warning {
+    color: #f39c12;
+  }
+
+  .timer-time.danger {
+    color: #e74c3c;
+  }
+
+  .progress-bar {
+    height: 10px;
+    background: #e0e0e0;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    border-radius: 5px;
+  }
+
+  .progress-fill.warning {
+    background: linear-gradient(90deg, #f39c12 0%, #e67e22 100%);
+  }
+
+  .progress-fill.danger {
+    background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+  }
+
+  .timer-controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .btn-primary {
+    background: #3498db;
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: #2980b9;
+  }
+
+  .btn-success {
+    background: #2ecc71;
+    color: white;
+  }
+
+  .btn-success:hover {
+    background: #27ae60;
+  }
+
+  .btn-warning {
+    background: #f39c12;
+    color: white;
+  }
+
+  .btn-warning:hover {
+    background: #e67e22;
+  }
+
+  .btn-danger {
+    background: #e74c3c;
+    color: white;
+  }
+
+  .btn-danger:hover {
+    background: #c0392b;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: white;
+    opacity: 0.8;
+  }
+
+  .empty-state-icon {
+    font-size: 4rem;
+    margin-bottom: 16px;
+  }
+
+  .empty-state-text {
+    font-size: 1.2rem;
+  }
+
+  @media (max-width: 600px) {
+    h1 {
+      font-size: 1.8rem;
+    }
+
+    .form-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .add-btn {
+      width: 100%;
+    }
+
+    .timer-time {
+      font-size: 1.6rem;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>⏱️ 多倒计时工具</h1>
+
+    <div class="add-form">
+      <h2>添加新倒计时</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="timer-name">名称</label>
+          <input type="text" id="timer-name" placeholder="例如：面包出炉" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label for="timer-minutes">分钟</label>
+          <input type="number" id="timer-minutes" min="0" max="99" value="0">
+        </div>
+        <div class="form-group">
+          <label for="timer-seconds">秒</label>
+          <input type="number" id="timer-seconds" min="0" max="59" value="10">
+        </div>
+        <button class="add-btn" id="add-btn">添加</button>
+      </div>
+    </div>
+
+    <div class="timers" id="timers"></div>
+
+    <div class="empty-state" id="empty-state">
+      <div class="empty-state-icon">⏰</div>
+      <div class="empty-state-text">还没有倒计时，添加一个开始吧！</div>
+    </div>
+  </div>
+
+<script>
+class Timer {
+  constructor(id, name, duration) {
+    this.id = id;
+    this.name = name || '未命名';
+    this.duration = duration;
+    this.remaining = duration;
+    this.isRunning = false;
+    this.intervalId = null;
+    this.element = null;
+    this.finished = false;
+    this.audioContext = null;
+  }
+
+  start() {
+    if (this.isRunning || this.remaining <= 0) return;
+    if (!this.audioContext) {
+      this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.audioContext.state === 'suspended') {
+      this.audioContext.resume();
+    }
+    this.isRunning = true;
+    this.finished = false;
+    this.intervalId = setInterval(() => this.tick(), 1000);
+    this.updateUI();
+  }
+
+  pause() {
+    if (!this.isRunning) return;
+    this.isRunning = false;
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+      this.intervalId = null;
+    }
+    this.updateUI();
+  }
+
+  reset() {
+    this.pause();
+    this.remaining = this.duration;
+    this.finished = false;
+    if (this.element) {
+      const progressFill = this.element.querySelector('.progress-fill');
+      const percentage = this.duration > 0 ? (this.remaining / this.duration) * 100 : 0;
+      progressFill.style.width = `${percentage}%`;
+    }
+    this.updateUI();
+  }
+
+  tick() {
+    if (this.remaining > 0) {
+      this.remaining--;
+      this.updateUI();
+      if (this.element) {
+        const progressFill = this.element.querySelector('.progress-fill');
+        const percentage = this.duration > 0 ? (this.remaining / this.duration) * 100 : 0;
+        progressFill.style.width = `${percentage}%`;
+      }
+      if (this.remaining === 0) {
+        this.onFinish();
+      }
+    }
+  }
+
+  onFinish() {
+    this.pause();
+    this.finished = true;
+    this.updateUI();
+    this.playBeep();
+  }
+
+  playBeep() {
+    if (!this.audioContext) {
+      this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    const playTone = (freq, duration, startTime) => {
+      const oscillator = this.audioContext.createOscillator();
+      const gainNode = this.audioContext.createGain();
+
+      oscillator.connect(gainNode);
+      gainNode.connect(this.audioContext.destination);
+
+      oscillator.frequency.value = freq;
+      oscillator.type = 'sine';
+
+      gainNode.gain.setValueAtTime(0, startTime);
+      gainNode.gain.linearRampToValueAtTime(0.5, startTime + 0.01);
+      gainNode.gain.setValueAtTime(0.5, startTime + duration - 0.05);
+      gainNode.gain.linearRampToValueAtTime(0, startTime + duration);
+
+      oscillator.start(startTime);
+      oscillator.stop(startTime + duration);
+    };
+
+    const now = this.audioContext.currentTime;
+    playTone(880, 0.2, now);
+    playTone(880, 0.2, now + 0.3);
+    playTone(1100, 0.4, now + 0.6);
+  }
+
+  formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  getTimeClass() {
+    const percentage = (this.remaining / this.duration) * 100;
+    if (percentage <= 10) return 'danger';
+    if (percentage <= 30) return 'warning';
+    return '';
+  }
+
+  updateUI() {
+    if (!this.element) return;
+
+    const timeDisplay = this.element.querySelector('.timer-time');
+    const progressFill = this.element.querySelector('.progress-fill');
+    const pauseBtn = this.element.querySelector('.pause-btn');
+    const startBtn = this.element.querySelector('.start-btn');
+
+    timeDisplay.textContent = this.formatTime(this.remaining);
+
+    const timeClass = this.getTimeClass();
+    timeDisplay.className = `timer-time ${timeClass}`;
+    progressFill.className = `progress-fill ${timeClass}`;
+
+    if (this.isRunning) {
+      startBtn.style.display = 'none';
+      pauseBtn.style.display = 'inline-block';
+    } else {
+      startBtn.style.display = 'inline-block';
+      pauseBtn.style.display = 'none';
+    }
+
+    if (this.finished) {
+      this.element.classList.add('finished');
+    } else {
+      this.element.classList.remove('finished');
+    }
+  }
+
+  render() {
+    const card = document.createElement('div');
+    card.className = 'timer-card';
+    card.dataset.id = this.id;
+
+    card.innerHTML = `
+      <div class="timer-header">
+        <span class="timer-name">${this.escapeHtml(this.name)}</span>
+        <button class="btn btn-danger delete-btn">删除</button>
+      </div>
+      <div class="timer-time">${this.formatTime(this.remaining)}</div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: 100%"></div>
+      </div>
+      <div class="timer-controls">
+        <button class="btn btn-success start-btn">开始</button>
+        <button class="btn btn-warning pause-btn" style="display: none;">暂停</button>
+        <button class="btn btn-primary reset-btn">重置</button>
+      </div>
+    `;
+
+    this.element = card;
+
+    card.querySelector('.start-btn').addEventListener('click', () => this.start());
+    card.querySelector('.pause-btn').addEventListener('click', () => this.pause());
+    card.querySelector('.reset-btn').addEventListener('click', () => this.reset());
+    card.querySelector('.delete-btn').addEventListener('click', () => this.onDelete());
+
+    return card;
+  }
+
+  escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  destroy() {
+    this.pause();
+    if (this.element && this.element.parentNode) {
+      this.element.parentNode.removeChild(this.element);
+    }
+  }
+}
+
+class TimerManager {
+  constructor() {
+    this.timers = [];
+    this.nextId = 1;
+    this.timersContainer = document.getElementById('timers');
+    this.emptyState = document.getElementById('empty-state');
+    this.nameInput = document.getElementById('timer-name');
+    this.minutesInput = document.getElementById('timer-minutes');
+    this.secondsInput = document.getElementById('timer-seconds');
+    this.addBtn = document.getElementById('add-btn');
+
+    this.addBtn.addEventListener('click', () => this.addTimer());
+    [this.nameInput, this.minutesInput, this.secondsInput].forEach(input => {
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') this.addTimer();
+      });
+    });
+
+    this.updateEmptyState();
+  }
+
+  addTimer() {
+    const name = this.nameInput.value.trim();
+    const minutes = parseInt(this.minutesInput.value) || 0;
+    const seconds = parseInt(this.secondsInput.value) || 0;
+    const totalSeconds = minutes * 60 + seconds;
+
+    if (totalSeconds <= 0) {
+      alert('请设置大于0的时间！');
+      return;
+    }
+
+    const timer = new Timer(this.nextId++, name, totalSeconds);
+    this.timers.push(timer);
+    this.timersContainer.appendChild(timer.render());
+    timer.updateUI();
+
+    this.nameInput.value = '';
+    this.minutesInput.value = '0';
+    this.secondsInput.value = '10';
+
+    this.updateEmptyState();
+  }
+
+  deleteTimer(id) {
+    const index = this.timers.findIndex(t => t.id === id);
+    if (index !== -1) {
+      this.timers[index].destroy();
+      this.timers.splice(index, 1);
+    }
+    this.updateEmptyState();
+  }
+
+  updateEmptyState() {
+    if (this.timers.length === 0) {
+      this.emptyState.style.display = 'block';
+    } else {
+      this.emptyState.style.display = 'none';
+    }
+  }
+}
+
+Timer.prototype.onDelete = function() {
+  timerManager.deleteTimer(this.id);
+};
+
+const timerManager = new TimerManager();
+</script>
+</body>
+</html>
